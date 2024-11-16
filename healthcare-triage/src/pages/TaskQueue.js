@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import Sidebar from '../components/Sidebar';
 import axios from 'axios';
-import { Modal, Box, Typography, Button } from '@mui/material';
+import { Button, Modal, Box, Typography } from '@mui/material';
 
 const TaskQueue = () => {
   const [tasks, setTasks] = useState([]);
@@ -20,6 +20,19 @@ const TaskQueue = () => {
     }
   };
 
+  const handleCompleteTask = async (taskId) => {
+    try {
+      // Delete the specific task by ID
+      const response = await axios.delete(`http://localhost:5000/tasks/${taskId}`);
+      console.log('Task completed:', response.data.task);
+
+      // Re-fetch tasks to update the UI
+      fetchTasks();
+    } catch (error) {
+      console.error('Error completing task:', error);
+    }
+  };
+
   const handleRowClick = async (patientId) => {
     try {
       const response = await axios.get('http://localhost:5000/patients');
@@ -30,7 +43,7 @@ const TaskQueue = () => {
     }
   };
 
-  const handleClose = () => {
+  const handleCloseModal = () => {
     setSelectedPatient(null);
   };
 
@@ -55,6 +68,7 @@ const TaskQueue = () => {
               <th style={{ border: '1px solid #ddd', padding: '8px' }}>Estimated Time</th>
               <th style={{ border: '1px solid #ddd', padding: '8px' }}>Cost</th>
               <th style={{ border: '1px solid #ddd', padding: '8px' }}>Arrival Time</th>
+              <th style={{ border: '1px solid #ddd', padding: '8px' }}>Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -70,6 +84,18 @@ const TaskQueue = () => {
                 <td style={{ border: '1px solid #ddd', padding: '8px' }}>{task.time} minutes</td>
                 <td style={{ border: '1px solid #ddd', padding: '8px' }}>${task.cost}</td>
                 <td style={{ border: '1px solid #ddd', padding: '8px' }}>{task.arrival}</td>
+                <td style={{ border: '1px solid #ddd', padding: '8px' }}>
+                  <Button
+                    variant="contained"
+                    color="primary"
+                    onClick={(e) => {
+                      e.stopPropagation(); // Prevent row click from triggering
+                      handleCompleteTask(task.id);
+                    }}
+                  >
+                    Complete Task
+                  </Button>
+                </td>
               </tr>
             ))}
           </tbody>
@@ -78,7 +104,7 @@ const TaskQueue = () => {
         {/* Patient Details Modal */}
         <Modal
           open={!!selectedPatient}
-          onClose={handleClose}
+          onClose={handleCloseModal}
           aria-labelledby="patient-details-title"
           aria-describedby="patient-details-description"
         >
@@ -109,7 +135,7 @@ const TaskQueue = () => {
                   <strong>Check-In Time:</strong> {selectedPatient['Patient Check-In Time']}
                 </Typography>
                 <Button
-                  onClick={handleClose}
+                  onClick={handleCloseModal}
                   variant="contained"
                   color="primary"
                   sx={{ mt: 3, display: 'block', ml: 'auto', mr: 'auto' }}
