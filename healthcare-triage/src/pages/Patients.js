@@ -11,13 +11,20 @@ const Patients = () => {
   }, []);
 
   const fetchPatients = async () => {
-    const response = await axios.get('http://localhost:5000/patients');
-    setPatients(response.data);
+    try {
+      const response = await axios.get('http://localhost:5000/patients');
+      setPatients(response.data);
+    } catch (error) {
+      console.error('Error fetching patients:', error);
+    }
   };
 
-  const filteredPatients = patients.filter((patient) =>
-    patient['Patient Name'].toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredPatients = patients.filter((patient) => {
+    const patientName = patient['Patient Name'] ? patient['Patient Name'].toLowerCase() : '';
+    const patientID = patient['Patient ID'] ? patient['Patient ID'].toLowerCase() : '';
+    const lowerSearchTerm = searchTerm.toLowerCase();
+    return patientName.includes(lowerSearchTerm) || patientID.includes(lowerSearchTerm);
+  });
 
   return (
     <div style={{ display: 'flex' }}>
@@ -33,10 +40,16 @@ const Patients = () => {
         <h1>Patient Details</h1>
         <input
           type="text"
-          placeholder="Search by name"
+          placeholder="Search by Patient ID or Name"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          style={{ padding: '8px', width: '100%', marginBottom: '20px' }}
+          style={{
+            padding: '8px',
+            width: '100%',
+            marginBottom: '20px',
+            borderRadius: '4px',
+            border: '1px solid #ddd',
+          }}
         />
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>

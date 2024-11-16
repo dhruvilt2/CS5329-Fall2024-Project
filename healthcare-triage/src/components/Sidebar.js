@@ -1,4 +1,3 @@
-// src/components/Sidebar.js
 import React from 'react';
 import { Drawer, List, ListItem, ListItemText, Toolbar, AppBar, Typography, CssBaseline } from '@mui/material';
 import { Link } from 'react-router-dom';
@@ -33,10 +32,12 @@ const Sidebar = () => {
             <ListItem button component={Link} to="/">
               <ListItemText primary="Dashboard" />
             </ListItem>
+            <ListItem button component={Link} to="/task-queue">
+              <ListItemText primary="Task Queue" />
+            </ListItem>
             <ListItem button component={Link} to="/patients">
               <ListItemText primary="Patients" />
             </ListItem>
-            {/* Add more navigation items as needed */}
           </List>
         </div>
       </Drawer>
