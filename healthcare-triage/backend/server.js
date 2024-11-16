@@ -13,7 +13,6 @@ app.use(bodyParser.json());
 
 const dataset = [];
 const taskQueue = new MinHeap();
-const completedTasks = []; // Array to track completed tasks
 
 // Function to calculate balanced cost
 const calculateCost = (emergencyType, urgency) => {
@@ -53,22 +52,6 @@ const generateTime = (urgency) => {
   return Math.floor(Math.random() * (max - min + 1)) + min; // Random time within the range
 };
 
-// Function to calculate elapsed time since arrival
-const calculateElapsedTime = (arrivalTime) => {
-  const arrival = new Date(arrivalTime);
-  const now = new Date();
-  return Math.floor((now - arrival) / 60000); // Convert milliseconds to minutes
-};
-
-// Alert thresholds based on urgency levels
-const alertThresholds = {
-  1: 10, // Urgency Level 1: 10 minutes
-  2: 20, // Urgency Level 2: 20 minutes
-  3: 30, // Urgency Level 3: 30 minutes
-  4: 40, // Urgency Level 4: 40 minutes
-  5: 50, // Urgency Level 5: 50 minutes
-};
-
 // Load CSV dataset
 fs.createReadStream('Syntheic_Dataset_TriageSystem.csv')
   .pipe(csv())
@@ -97,45 +80,9 @@ app.get('/tasks', (req, res) => {
   res.json(taskQueue.getHeap());
 });
 
-// Complete (remove) a specific task by ID
-app.delete('/tasks/:id', (req, res) => {
-  const taskId = req.params.id;
-  const heap = taskQueue.getHeap();
-  const taskIndex = heap.findIndex((task) => task.id === taskId);
-
-  if (taskIndex !== -1) {
-    // Remove the task from the heap
-    const [completedTask] = heap.splice(taskIndex, 1);
-    completedTasks.push(completedTask); // Add to completed tasks
-    taskQueue.heapify(); // Restore the heap property
-    res.json({ message: 'Task completed', task: completedTask });
-  } else {
-    res.status(404).json({ message: 'Task not found' });
-  }
-});
-
 // Serve patient dataset
 app.get('/patients', (req, res) => {
   res.json(dataset);
-});
-
-// Serve completed tasks
-app.get('/completed-tasks', (req, res) => {
-  res.json(completedTasks);
-});
-
-// Serve alerts based on elapsed time and urgency
-app.get('/alerts', (req, res) => {
-  const alerts = taskQueue
-    .getHeap()
-    .filter((task) => {
-      const elapsedTime = calculateElapsedTime(task.arrival);
-      return elapsedTime > alertThresholds[task.urgency];
-    })
-    .sort((a, b) => a.urgency - b.urgency || calculateElapsedTime(b.arrival) - calculateElapsedTime(a.arrival)) // Sort by urgency and elapsed time
-    .slice(0, 5); // Limit to 5 alerts
-
-  res.json(alerts);
 });
 
 // Start the server

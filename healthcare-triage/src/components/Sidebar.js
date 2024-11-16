@@ -38,9 +38,6 @@ const Sidebar = () => {
             <ListItem button component={Link} to="/patients">
               <ListItemText primary="Patients" />
             </ListItem>
-            <ListItem button component={Link} to="/completed-tasks">
-              <ListItemText primary="Completed Tasks" />
-            </ListItem>
           </List>
         </div>
       </Drawer>
