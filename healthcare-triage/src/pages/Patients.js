@@ -1,30 +1,33 @@
-// src/pages/Patients.js
-import React, { useState } from 'react';
-import Sidebar from '../components/Sidebar'; // Import the Sidebar component
-
-const mockPatientData = [
-  { id: 'P001', name: 'John Doe', age: 45, condition: 'Cardiac Emergency' },
-  { id: 'P002', name: 'Jane Smith', age: 32, condition: 'Respiratory Emergency' },
-  { id: 'P003', name: 'Mike Johnson', age: 27, condition: 'Stroke' },
-  // Add more mock data as needed
-];
+import React, { useState, useEffect } from 'react';
+import Sidebar from '../components/Sidebar';
+import axios from 'axios';
 
 const Patients = () => {
+  const [patients, setPatients] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
 
-  const filteredPatients = mockPatientData.filter((patient) =>
-    patient.name.toLowerCase().includes(searchTerm.toLowerCase())
+  useEffect(() => {
+    fetchPatients();
+  }, []);
+
+  const fetchPatients = async () => {
+    const response = await axios.get('http://localhost:5000/patients');
+    setPatients(response.data);
+  };
+
+  const filteredPatients = patients.filter((patient) =>
+    patient['Patient Name'].toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
     <div style={{ display: 'flex' }}>
-      <Sidebar /> {/* Include the sidebar */}
+      <Sidebar />
       <main
         style={{
           flexGrow: 1,
           padding: '20px',
-          marginTop: 64, // Prevents overlap with the AppBar
-          boxSizing: 'border-box', // Ensures padding is included in the width
+          marginTop: 64,
+          boxSizing: 'border-box',
         }}
       >
         <h1>Patient Details</h1>
@@ -42,15 +45,17 @@ const Patients = () => {
               <th style={{ border: '1px solid #ddd', padding: '8px' }}>Name</th>
               <th style={{ border: '1px solid #ddd', padding: '8px' }}>Age</th>
               <th style={{ border: '1px solid #ddd', padding: '8px' }}>Condition</th>
+              <th style={{ border: '1px solid #ddd', padding: '8px' }}>ESI Level</th>
             </tr>
           </thead>
           <tbody>
-            {filteredPatients.map((patient) => (
-              <tr key={patient.id}>
-                <td style={{ border: '1px solid #ddd', padding: '8px' }}>{patient.id}</td>
-                <td style={{ border: '1px solid #ddd', padding: '8px' }}>{patient.name}</td>
-                <td style={{ border: '1px solid #ddd', padding: '8px' }}>{patient.age}</td>
-                <td style={{ border: '1px solid #ddd', padding: '8px' }}>{patient.condition}</td>
+            {filteredPatients.map((patient, index) => (
+              <tr key={index}>
+                <td style={{ border: '1px solid #ddd', padding: '8px' }}>{patient['Patient ID']}</td>
+                <td style={{ border: '1px solid #ddd', padding: '8px' }}>{patient['Patient Name']}</td>
+                <td style={{ border: '1px solid #ddd', padding: '8px' }}>{patient.Age}</td>
+                <td style={{ border: '1px solid #ddd', padding: '8px' }}>{patient['Emergency Type']}</td>
+                <td style={{ border: '1px solid #ddd', padding: '8px' }}>{patient['ESI Level']}</td>
               </tr>
             ))}
           </tbody>
