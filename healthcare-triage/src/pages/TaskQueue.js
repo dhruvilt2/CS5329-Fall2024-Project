@@ -1,11 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import Sidebar from '../components/Sidebar';
 import axios from 'axios';
-import { Button, Modal, Box, Typography } from '@mui/material';
+import { Button, Modal, Box, Typography, TextField } from '@mui/material';
+import './styles/background.css';
 
 const TaskQueue = () => {
   const [tasks, setTasks] = useState([]);
+  const [filteredTasks, setFilteredTasks] = useState([]);
   const [selectedPatient, setSelectedPatient] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     fetchTasks();
@@ -15,6 +18,7 @@ const TaskQueue = () => {
     try {
       const response = await axios.get('http://localhost:5000/tasks');
       setTasks(response.data);
+      setFilteredTasks(response.data); // Initialize filtered list
     } catch (error) {
       console.error('Error fetching tasks:', error);
     }
@@ -43,6 +47,17 @@ const TaskQueue = () => {
     }
   };
 
+  const handleSearch = (e) => {
+    const query = e.target.value.toLowerCase();
+    setSearchQuery(query);
+
+    const filtered = tasks.filter(
+      (task) =>
+        task.id.toLowerCase().includes(query) || task.type.toLowerCase().includes(query)
+    );
+    setFilteredTasks(filtered);
+  };
+
   const handleCloseModal = () => {
     setSelectedPatient(null);
   };
@@ -59,6 +74,17 @@ const TaskQueue = () => {
         }}
       >
         <h1>Task Queue</h1>
+
+        {/* Search Bar */}
+        <TextField
+          label="Search by Patient ID or Task Type"
+          variant="outlined"
+          fullWidth
+          value={searchQuery}
+          onChange={handleSearch}
+          sx={{ marginBottom: 3 }}
+        />
+
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
             <tr>
@@ -72,7 +98,7 @@ const TaskQueue = () => {
             </tr>
           </thead>
           <tbody>
-            {tasks.map((task, index) => (
+            {filteredTasks.map((task, index) => (
               <tr
                 key={index}
                 onClick={() => handleRowClick(task.id)}

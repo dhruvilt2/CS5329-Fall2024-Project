@@ -3,7 +3,8 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Dashboard from './pages/Dashboard';
 import TaskQueue from './pages/TaskQueue';
 import Patients from './pages/Patients';
-import CompletedTasks from './pages/CompletedTasks'; // Import the new page
+import CompletedTasks from './pages/CompletedTasks';
+import AddPatient from './pages/AddPatients';
 
 function App() {
   return (
@@ -12,7 +13,8 @@ function App() {
         <Route path="/" element={<Dashboard />} />
         <Route path="/task-queue" element={<TaskQueue />} />
         <Route path="/patients" element={<Patients />} />
-        <Route path="/completed-tasks" element={<CompletedTasks />} /> {/* Add the route */}
+        <Route path="/completed-tasks" element={<CompletedTasks />} /> 
+        <Route path="/add-patient" element={<AddPatient />} /> 
       </Routes>
     </Router>
   );

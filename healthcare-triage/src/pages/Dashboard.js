@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Sidebar from '../components/Sidebar';
 import axios from 'axios';
 import { Card, CardContent, Typography, Grid, Button, Modal, Box } from '@mui/material';
+import './styles/background.css';
 
 const Dashboard = () => {
   const [tasks, setTasks] = useState([]);

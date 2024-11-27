@@ -1,11 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import Sidebar from '../components/Sidebar';
 import axios from 'axios';
-import { Button, Modal, Box, Typography } from '@mui/material';
+import { Button, Modal, Box, Typography, TextField } from '@mui/material';
+import './styles/background.css';
 
 const CompletedTasks = () => {
   const [completedTasks, setCompletedTasks] = useState([]);
+  const [filteredTasks, setFilteredTasks] = useState([]);
   const [selectedPatient, setSelectedPatient] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     fetchCompletedTasks();
@@ -15,6 +18,7 @@ const CompletedTasks = () => {
     try {
       const response = await axios.get('http://localhost:5000/completed-tasks');
       setCompletedTasks(response.data);
+      setFilteredTasks(response.data); // Initialize filtered list
     } catch (error) {
       console.error('Error fetching completed tasks:', error);
     }
@@ -41,6 +45,17 @@ const CompletedTasks = () => {
     fetchPatientDetails(patientId);
   };
 
+  const handleSearch = (e) => {
+    const query = e.target.value.toLowerCase();
+    setSearchQuery(query);
+
+    const filtered = completedTasks.filter(
+      (task) =>
+        task.id.toLowerCase().includes(query) || task.type.toLowerCase().includes(query)
+    );
+    setFilteredTasks(filtered);
+  };
+
   const handleCloseModal = () => {
     setSelectedPatient(null);
   };
@@ -57,17 +72,27 @@ const CompletedTasks = () => {
         }}
       >
         <h1>Completed Tasks</h1>
+
+        {/* Search Bar */}
+        <TextField
+          label="Search by Patient ID or Task Type"
+          variant="outlined"
+          fullWidth
+          value={searchQuery}
+          onChange={handleSearch}
+          sx={{ marginBottom: 3 }}
+        />
+
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
             <tr>
               <th style={{ border: '1px solid #ddd', padding: '8px' }}>Patient ID</th>
               <th style={{ border: '1px solid #ddd', padding: '8px' }}>Task Type</th>
               <th style={{ border: '1px solid #ddd', padding: '8px' }}>Urgency Level</th>
-              <th style={{ border: '1px solid #ddd', padding: '8px' }}>Completed Time</th>
             </tr>
           </thead>
           <tbody>
-            {completedTasks.map((task, index) => (
+            {filteredTasks.map((task, index) => (
               <tr
                 key={index}
                 onClick={() => handleRowClick(task.id)}
@@ -76,7 +101,6 @@ const CompletedTasks = () => {
                 <td style={{ border: '1px solid #ddd', padding: '8px' }}>{task.id}</td>
                 <td style={{ border: '1px solid #ddd', padding: '8px' }}>{task.type}</td>
                 <td style={{ border: '1px solid #ddd', padding: '8px' }}>{task.urgency}</td>
-                <td style={{ border: '1px solid #ddd', padding: '8px' }}>{task.completedTime}</td>
               </tr>
             ))}
           </tbody>

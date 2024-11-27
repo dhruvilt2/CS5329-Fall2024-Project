@@ -4,6 +4,7 @@ const express = require('express');
 const bodyParser = require('body-parser');
 const cors = require('cors');
 const { MinHeap } = require('./heap');
+const createCsvWriter = require('csv-writer').createObjectCsvWriter;
 
 const app = express();
 const PORT = 5000;
@@ -14,6 +15,8 @@ app.use(bodyParser.json());
 const dataset = [];
 const taskQueue = new MinHeap();
 const completedTasks = []; // Array to track completed tasks
+
+const csvFilePath = 'Syntheic_Dataset_TriageSystem.csv';
 
 // Function to calculate balanced cost
 const calculateCost = (emergencyType, urgency) => {
@@ -70,7 +73,7 @@ const alertThresholds = {
 };
 
 // Load CSV dataset
-fs.createReadStream('Syntheic_Dataset_TriageSystem.csv')
+fs.createReadStream(csvFilePath)
   .pipe(csv())
   .on('data', (row) => {
     dataset.push(row);
@@ -78,7 +81,8 @@ fs.createReadStream('Syntheic_Dataset_TriageSystem.csv')
     // Include all urgency levels (1-5)
     const urgency = parseInt(row['ESI Level']);
     const cost = calculateCost(row['Emergency Type'], urgency);
-    const time = generateTime(urgency); // Generate time based on urgency
+    const time = generateTime(urgency);
+
     taskQueue.insert({
       id: row['Patient ID'],
       type: row['Emergency Type'],
@@ -106,8 +110,8 @@ app.delete('/tasks/:id', (req, res) => {
   if (taskIndex !== -1) {
     // Remove the task from the heap
     const [completedTask] = heap.splice(taskIndex, 1);
-    completedTasks.push(completedTask); // Add to completed tasks
-    taskQueue.heapify(); // Restore the heap property
+    completedTasks.push(completedTask);
+    taskQueue.heapify();
     res.json({ message: 'Task completed', task: completedTask });
   } else {
     res.status(404).json({ message: 'Task not found' });
@@ -132,10 +136,38 @@ app.get('/alerts', (req, res) => {
       const elapsedTime = calculateElapsedTime(task.arrival);
       return elapsedTime > alertThresholds[task.urgency];
     })
-    .sort((a, b) => a.urgency - b.urgency || calculateElapsedTime(b.arrival) - calculateElapsedTime(a.arrival)) // Sort by urgency and elapsed time
-    .slice(0, 5); // Limit to 5 alerts
+    .sort((a, b) => a.urgency - b.urgency || calculateElapsedTime(b.arrival) - calculateElapsedTime(a.arrival))
+    .slice(0, 5);
 
   res.json(alerts);
+});
+
+// Endpoint to add a new patient
+app.post('/add-patient', (req, res) => {
+  const newPatient = req.body;
+
+  // Validate input
+  if (!newPatient['Patient ID'] || !newPatient['Patient Name']) {
+    return res.status(400).json({ message: 'Patient ID and Name are required.' });
+  }
+
+  // Append to CSV
+  const csvWriter = createCsvWriter({
+    path: csvFilePath,
+    append: true,
+    header: Object.keys(newPatient).map((key) => ({ id: key, title: key })),
+  });
+
+  csvWriter
+    .writeRecords([newPatient])
+    .then(() => {
+      dataset.push(newPatient); // Update in-memory dataset
+      res.status(200).json({ message: 'Patient added successfully.' });
+    })
+    .catch((error) => {
+      console.error('Error writing to CSV:', error);
+      res.status(500).json({ message: 'Error adding patient.' });
+    });
 });
 
 // Start the server

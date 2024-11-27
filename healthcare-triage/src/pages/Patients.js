@@ -1,11 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import Sidebar from '../components/Sidebar';
 import axios from 'axios';
-import { Modal, Box, Typography, Button } from '@mui/material';
+import { Modal, Box, Typography, Button, TextField } from '@mui/material';
+import './styles/background.css';
 
 const Patients = () => {
   const [patients, setPatients] = useState([]);
+  const [filteredPatients, setFilteredPatients] = useState([]);
   const [selectedPatient, setSelectedPatient] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     fetchPatients();
@@ -15,9 +18,22 @@ const Patients = () => {
     try {
       const response = await axios.get('http://localhost:5000/patients');
       setPatients(response.data);
+      setFilteredPatients(response.data); // Initialize filtered list
     } catch (error) {
       console.error('Error fetching patients:', error);
     }
+  };
+
+  const handleSearch = (e) => {
+    const query = e.target.value.toLowerCase();
+    setSearchQuery(query);
+
+    const filtered = patients.filter(
+      (patient) =>
+        patient['Patient ID'].toLowerCase().includes(query) ||
+        patient['Patient Name'].toLowerCase().includes(query)
+    );
+    setFilteredPatients(filtered);
   };
 
   const handleViewDetails = (patient) => {
@@ -40,6 +56,18 @@ const Patients = () => {
         }}
       >
         <h1>Patients</h1>
+
+        {/* Search Bar */}
+        <TextField
+          label="Search by Patient ID or Name"
+          variant="outlined"
+          fullWidth
+          value={searchQuery}
+          onChange={handleSearch}
+          sx={{ marginBottom: 3 }}
+        />
+
+        {/* Patients Table */}
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
             <tr>
@@ -50,7 +78,7 @@ const Patients = () => {
             </tr>
           </thead>
           <tbody>
-            {patients.map((patient, index) => (
+            {filteredPatients.map((patient, index) => (
               <tr key={index}>
                 <td style={{ border: '1px solid #ddd', padding: '8px' }}>{patient['Patient ID']}</td>
                 <td style={{ border: '1px solid #ddd', padding: '8px' }}>{patient['Patient Name']}</td>
