@@ -3,6 +3,7 @@ import Sidebar from '../components/Sidebar';
 import axios from 'axios';
 import { Button, Modal, Box, Typography, TextField } from '@mui/material';
 import './styles/background.css';
+import './styles/Table.css'; // Ensure Table.css is correctly imported
 
 const TaskQueue = () => {
   const [tasks, setTasks] = useState([]);
@@ -85,47 +86,52 @@ const TaskQueue = () => {
           sx={{ marginBottom: 3 }}
         />
 
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <thead>
-            <tr>
-              <th style={{ border: '1px solid #ddd', padding: '8px' }}>Patient ID</th>
-              <th style={{ border: '1px solid #ddd', padding: '8px' }}>Task Type</th>
-              <th style={{ border: '1px solid #ddd', padding: '8px' }}>Urgency Level</th>
-              <th style={{ border: '1px solid #ddd', padding: '8px' }}>Estimated Time</th>
-              <th style={{ border: '1px solid #ddd', padding: '8px' }}>Cost</th>
-              <th style={{ border: '1px solid #ddd', padding: '8px' }}>Arrival Time</th>
-              <th style={{ border: '1px solid #ddd', padding: '8px' }}>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filteredTasks.map((task, index) => (
-              <tr
-                key={index}
-                onClick={() => handleRowClick(task.id)}
-                style={{ cursor: 'pointer' }}
-              >
-                <td style={{ border: '1px solid #ddd', padding: '8px' }}>{task.id}</td>
-                <td style={{ border: '1px solid #ddd', padding: '8px' }}>{task.type}</td>
-                <td style={{ border: '1px solid #ddd', padding: '8px' }}>{task.urgency}</td>
-                <td style={{ border: '1px solid #ddd', padding: '8px' }}>{task.time} minutes</td>
-                <td style={{ border: '1px solid #ddd', padding: '8px' }}>${task.cost}</td>
-                <td style={{ border: '1px solid #ddd', padding: '8px' }}>{task.arrival}</td>
-                <td style={{ border: '1px solid #ddd', padding: '8px' }}>
-                  <Button
-                    variant="contained"
-                    color="primary"
-                    onClick={(e) => {
-                      e.stopPropagation(); // Prevent row click from triggering
-                      handleCompleteTask(task.id);
-                    }}
-                  >
-                    Complete Task
-                  </Button>
-                </td>
+        {/* Styled Task Queue Table */}
+        <div className="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Patient ID</th>
+                <th>Task Type</th>
+                <th>Urgency Level</th>
+                <th>Estimated Time</th>
+                <th>Cost</th>
+                <th>Arrival Time</th>
+                <th>Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+  {filteredTasks.map((task, index) => (
+    <tr
+      key={index}
+      onClick={() => handleRowClick(task.id)}
+      style={{ cursor: 'pointer' }}
+    >
+      <td>{task.id}</td>
+      <td>{task.type}</td>
+      <td>{task.urgency}</td>
+      <td>{task.time} minutes</td>
+      <td>${task.cost}</td>
+      <td>{task.arrival}</td>
+      <td style={{ textAlign: 'center', padding: '8px' }}>
+        <Button
+          variant="contained"
+          color="primary"
+          onClick={(e) => {
+            e.stopPropagation(); // Prevent row click from triggering
+            handleCompleteTask(task.id);
+          }}
+          sx={{ padding: '4px 16px' }} // Adjust button padding
+        >
+          Complete Task
+        </Button>
+      </td>
+    </tr>
+  ))}
+</tbody>
+
+          </table>
+        </div>
 
         {/* Patient Details Modal */}
         <Modal

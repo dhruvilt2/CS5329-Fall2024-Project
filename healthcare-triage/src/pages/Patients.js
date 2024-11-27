@@ -3,6 +3,7 @@ import Sidebar from '../components/Sidebar';
 import axios from 'axios';
 import { Modal, Box, Typography, Button, TextField } from '@mui/material';
 import './styles/background.css';
+import './styles/Table.css';
 
 const Patients = () => {
   const [patients, setPatients] = useState([]);
@@ -68,34 +69,36 @@ const Patients = () => {
         />
 
         {/* Patients Table */}
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <thead>
-            <tr>
-              <th style={{ border: '1px solid #ddd', padding: '8px' }}>Patient ID</th>
-              <th style={{ border: '1px solid #ddd', padding: '8px' }}>Name</th>
-              <th style={{ border: '1px solid #ddd', padding: '8px' }}>Age</th>
-              <th style={{ border: '1px solid #ddd', padding: '8px' }}>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filteredPatients.map((patient, index) => (
-              <tr key={index}>
-                <td style={{ border: '1px solid #ddd', padding: '8px' }}>{patient['Patient ID']}</td>
-                <td style={{ border: '1px solid #ddd', padding: '8px' }}>{patient['Patient Name']}</td>
-                <td style={{ border: '1px solid #ddd', padding: '8px' }}>{patient.Age}</td>
-                <td style={{ border: '1px solid #ddd', padding: '8px' }}>
-                  <Button
-                    variant="contained"
-                    color="primary"
-                    onClick={() => handleViewDetails(patient)}
-                  >
-                    View All Patient Details
-                  </Button>
-                </td>
+        <div className="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Patient ID</th>
+                <th>Name</th>
+                <th>Age</th>
+                <th>Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {filteredPatients.map((patient, index) => (
+                <tr key={index}>
+                  <td>{patient['Patient ID']}</td>
+                  <td>{patient['Patient Name']}</td>
+                  <td>{patient.Age}</td>
+                  <td>
+                    <Button
+                      variant="contained"
+                      color="primary"
+                      onClick={() => handleViewDetails(patient)}
+                    >
+                      View All Patient Details
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
 
         {/* Patient Details Modal */}
         <Modal
