@@ -99,7 +99,7 @@ const Sidebar = () => {
           }}
         >
           Healthcare Triage System - A project by <br />
-          JoNinto7
+          Joseph Nikhil Reddy Maramreddy, Vaseem Ahmed Hothur & Dhruvil Thummar
         </Box>
       </Drawer>
     </div>
