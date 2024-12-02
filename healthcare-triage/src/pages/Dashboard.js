@@ -1,8 +1,25 @@
+// File Name: Dashboard.js
+//
+// Author: H.Vaseem Ahmed, Dhruvil Thummar and Nikhil Reddy
+// Date: 12/01/2024
+// Project Group: 01
+// 
+// CS 5329.003 Fall 2024
+// Instructor: Keshav Bhandari
+
 import React, { useState, useEffect } from 'react';
 import Sidebar from '../components/Sidebar';
 import axios from 'axios';
 import { Card, CardContent, Typography, Grid, Button, Modal, Box } from '@mui/material';
 import './styles/background.css';
+
+/**
+ * Dashboard component for displaying an overview of the healthcare triage system.
+ * This includes metrics like total tasks, completed tasks, average wait time, and alerts for urgent tasks.
+ * It also allows viewing patient details and completing tasks.
+ * 
+ * @returns {JSX.Element} - The dashboard page containing metrics and task alerts.
+ */
 
 const Dashboard = () => {
   const [tasks, setTasks] = useState([]);
@@ -19,6 +36,10 @@ const Dashboard = () => {
     fetchAlerts();
   }, []);
 
+
+  /**
+   * Fetch metrics from the backend, including active tasks, completed tasks, average wait time, total cost, and task distribution.
+   */
   const fetchMetrics = async () => {
     try {
       const tasksResponse = await axios.get('http://localhost:5000/tasks');
@@ -46,6 +67,10 @@ const Dashboard = () => {
     }
   };
 
+    /**
+   * Fetch alerts from the backend for tasks that require immediate attention.
+   */
+
   const fetchAlerts = async () => {
     try {
       setLoading(true); // Start loading
@@ -58,6 +83,12 @@ const Dashboard = () => {
     }
   };
 
+    /**
+   * Fetch patient details based on the given patient ID.
+   * 
+   * @param {string} patientId - The ID of the patient to fetch details for.
+   */
+
   const fetchPatientDetails = async (patientId) => {
     try {
       const response = await axios.get('http://localhost:5000/patients');
@@ -67,6 +98,12 @@ const Dashboard = () => {
       console.error('Error fetching patient details:', error);
     }
   };
+
+    /**
+   * Handle task completion by marking it as completed and updating alerts and metrics.
+   * 
+   * @param {string} taskId - The ID of the task to mark as completed.
+   */
 
   const handleCompleteTask = async (taskId) => {
     try {
@@ -84,6 +121,9 @@ const Dashboard = () => {
     }
   };
 
+  /**
+   * Handle closing the patient details modal.
+   */
   const handleCloseModal = () => {
     setSelectedPatient(null);
   };

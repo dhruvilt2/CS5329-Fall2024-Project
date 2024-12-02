@@ -1,9 +1,25 @@
+// File Name: AddPatients.js
+//
+// Author: H.Vaseem Ahmed, Dhruvil Thummar and Nikhil Reddy
+// Date: 12/01/2024
+// Project Group: 01
+// 
+// CS 5329.003 Fall 2024
+// Instructor: Keshav Bhandari
+
 import React, { useState } from 'react';
 import Sidebar from '../components/Sidebar';
 import { Box, TextField, Button, Typography, Grid, Paper } from '@mui/material';
 import axios from 'axios';
 
+/**
+ * Component for adding a new patient to the system.
+ * This component includes a form to input patient details and submit them to the backend.
+ * 
+ * @returns {JSX.Element} - The form for adding a new patient.
+ */
 const AddPatient = () => {
+  // State to hold form data for patient details
   const [formData, setFormData] = useState({
     'Patient ID': '',
     'Patient Name': '',
@@ -37,19 +53,31 @@ const AddPatient = () => {
     'Insurance Category': '',
   });
 
-  const [responseMessage, setResponseMessage] = useState('');
+  const [responseMessage, setResponseMessage] = useState(''); // State to hold response message after submission
 
+  /**
+   * Handle input changes in the form.
+   * Updates the formData state with the new value.
+   * 
+   * @param {Object} e - The event object from the input change.
+   */
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
   };
 
+  /**
+   * Handle form submission.
+   * Sends the patient data to the backend to add a new patient.
+   * 
+   * @param {Object} e - The event object from the form submission.
+   */
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
       const response = await axios.post('http://localhost:5000/add-patient', formData);
       setResponseMessage(response.data.message);
-      // Reset form fields
+      // Reset form fields after successful submission
       setFormData({
         'Patient ID': '',
         'Patient Name': '',
@@ -128,6 +156,7 @@ const AddPatient = () => {
             }}
           >
             <Grid container spacing={2}>
+              {/* Generate a text field for each patient attribute */}
               {Object.keys(formData).map((key) => (
                 <Grid item xs={12} sm={6} key={key}>
                   <TextField
