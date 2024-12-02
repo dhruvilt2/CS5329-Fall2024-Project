@@ -111,8 +111,5 @@ A healthcare task prioritization and triage system built using a React frontend 
 - Enable real-time updates using WebSocket.
 - Deploy the application to a cloud platform (e.g., AWS, Azure).
 
-## Contributing
-Contributions are welcome! Please fork the repository, make changes, and submit a pull request.
-
 ## License
 This project is licensed under the MIT License - see the [LICENSE.md](LICENSE.md) file for details.
