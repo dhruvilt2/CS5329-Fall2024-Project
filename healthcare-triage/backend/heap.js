@@ -2,7 +2,8 @@
 //
 // Author: H.Vaseem Ahmed, Dhruvil Thummar and Nikhil Reddy
 // Date: 12/01/2024
-// HW2
+// Project Group: 01
+// 
 // CS 5329.003 Fall 2024
 // Instructor: Keshav Bhandari
 //
