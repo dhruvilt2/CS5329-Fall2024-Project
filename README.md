@@ -37,14 +37,16 @@ A healthcare task prioritization and triage system built using a React frontend 
 2. Install backend dependencies:
    ```bash
    cd \CS5329-Fall2024-Project\healthcare-triage\backend
-   npm install
+   
+   npm i express cors body-parser csv-parser csv-writer
    ```
 
 3. Install frontend dependencies:
    ```bash
    cd CS5329-Fall2024-Project\healthcare-triage\src
-   npm install
-   ```
+
+   npm i react react-dom @mui/material @mui/icons-material axios  
+    ```
 
 ### Running the Application
 
